@@ -17,7 +17,7 @@ for arch in ${ARCHS:-arm64}; do
   if [ ! -f "$root/third_party/whisper/$target/lib/libwhisper.a" ] ||
      ! grep -qx "OPX_BUILD_REV=$rev" "$root/third_party/whisper/$target/BUILDINFO" 2>/dev/null; then
     env -i PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin" \
-      HOME="$HOME" DEVELOPER_DIR="${DEVELOPER_DIR:-}" \
+      OPX_NATIVE_SDK_ONLY="${OPX_NATIVE_SDK_ONLY:-0}" HOME="$HOME" DEVELOPER_DIR="${DEVELOPER_DIR:-}" \
       bash "$root/tool/build_whisper.sh" "$target"
   fi
 done

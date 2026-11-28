@@ -35,6 +35,8 @@ work="$root/third_party/whisper"
 src="$work/src/whisper.cpp-$WHISPER_VERSION"
 prefix="$work/$target"
 tarball="$work/src/whisper-$WHISPER_VERSION.tar.gz"
+source "$root/tool/native_sdk_guard.sh"
+opx_sdk_only "$prefix/BUILDINFO" "$prefix/LINKLIBS" "$prefix/lib"
 mkdir -p "$work/src"
 
 # fetch <url> <sha256> <file>: download once, verify the checksum.
