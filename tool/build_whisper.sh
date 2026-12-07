@@ -39,10 +39,28 @@ source "$root/tool/native_sdk_guard.sh"
 opx_sdk_only "$prefix/BUILDINFO" "$prefix/LINKLIBS" "$prefix/lib"
 mkdir -p "$work/src"
 
-# fetch <url> <sha256> <file>: download once, verify the checksum.
+# fetch <url> <sha256> <file>: download once (preferring OPX_SOURCE_MIRROR), verify the checksum.
 fetch() {
+  local filename
+  filename="$(basename "$3")"
   if [ ! -f "$3" ]; then
-    curl -fL --retry 3 -o "$3.part" "$1"
+    local downloaded=0
+    if [ -n "${OPX_SOURCE_MIRROR:-}" ]; then
+      if curl -fsSL --retry 3 -o "$3.part" "${OPX_SOURCE_MIRROR%/}/sha256/$2/$filename"; then
+        downloaded=1
+      elif [ "${OPX_SOURCE_MIRROR_ONLY:-0}" = 1 ]; then
+        rm -f "$3.part"
+        echo "Source mirror miss (OPX_SOURCE_MIRROR_ONLY=1): $filename ($2)" >&2
+        exit 1
+      fi
+    fi
+    if [ "$downloaded" -eq 0 ]; then
+      if [ "${OPX_SOURCE_MIRROR_ONLY:-0}" = 1 ]; then
+        echo "OPX_SOURCE_MIRROR is required when OPX_SOURCE_MIRROR_ONLY=1" >&2
+        exit 1
+      fi
+      curl -fL --retry 3 -o "$3.part" "$1"
+    fi
     mv "$3.part" "$3"
   fi
   local actual
